@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getPosts, postPath, postEncPath, postImage } from '../../lib/blog';
+import { getPosts, postPath, postEncPath, postImage as photoOf, type Post } from '../../lib/blog';
+import { WB_LIST, WB_CSS } from '../../lib/webblog';
 import { BRAND, BUSINESS } from '../../lib/site';
-import { pageListJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
+import { pageListJsonLd, breadcrumbJsonLd, ogMeta } from '../../lib/jsonld';
 import { IconArrow, JsonLd } from '../../components/Common';
 
 const TITLE = `분양 가이드 | 강아지·고양이 데려오기 전에 읽는 글 · ${BRAND}`;
 const DESC = `${BUSINESS.name}가 정리한 분양 가이드. 분양 절차, 준비물, 첫 주 적응, 건강 확인, 견종별 성격과 관리처럼 데려오기 전에 자주 묻는 것들.`;
-export const metadata: Metadata = {
+const WB = !!process.env.WEBBLOG; // 블로그 서브도메인 빌드: 목록 문구는 lib/webblog.ts, 썸네일은 글별 og 카드
+const postImage = (p: Post) => WB ? `/og/blog-${p.slug}.jpg` : photoOf(p);
+const wb = ogMeta(WB_LIST[0], WB_LIST[1], '/blog/', 'blog');
+export const metadata: Metadata = WB ? { ...wb, alternates: { canonical: '/blog/', types: { 'application/rss+xml': [{ url: '/rss.xml', title: `${BRAND} 블로그` }] } } } : {
   title: TITLE, description: DESC, alternates: { canonical: '/blog/' },
   openGraph: { type: 'website', siteName: BRAND, locale: 'ko_KR', title: TITLE, description: DESC, url: '/blog/', images: ['/og/home.jpg?v=2'] },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESC, images: ['/og/home.jpg?v=2'] },
@@ -18,12 +22,13 @@ export default function Blog() {
   return (
     <main>
       <div className="wrap content page-top">
+        {WB && <style dangerouslySetInnerHTML={{ __html: WB_CSS }} />}
         <JsonLd data={[breadcrumbJsonLd([{ name: '홈', path: '/' }, { name: '분양 가이드', path: '/blog/' }]), pageListJsonLd(`${BRAND} 분양 가이드`, posts.map((p) => ({ name: p.title, path: postEncPath(p), image: postImage(p) })))]} />
         <p className="hero-label dark">GUIDE</p>
         <h1 className="page-title">분양 가이드</h1>
         <p className="prose-p">강아지·고양이를 데려오기 전에 자주 묻는 것들을 {BUSINESS.name} 상담사가 정리했습니다. 절차·준비물·첫 주 적응·건강 확인·견종별 관리 순으로 읽으면 됩니다.</p>
         <h2 className="area-h">최근 글</h2>
-        <ul className="post-list">
+        <ul className={WB ? 'post-list wb' : 'post-list'}>
           {posts.map((p) => (
             <li key={p.slug} data-reveal>
               <Link href={postPath(p)}>

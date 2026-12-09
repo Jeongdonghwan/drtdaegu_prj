@@ -2,6 +2,7 @@
   견종 페이지 = 그 견종 분양 사진, 고양이 일반 = 고양이 사진, 강아지 일반 = 강아지 사진, 사진 없는 견종 = 대표 강아지 사진(대구점 매장 사진이 생기면 바꾼다)
 
   python -I scripts/make_og.py [--force]
+  WEBBLOG=1 python -I scripts/make_og.py   블로그 서브도메인용 og 만 (content/webblog, 매번 다시) — 배경은 글 본문 첫 사진, 없으면 강아지·고양이 사진
 글자는 네이버 정사각형 크롭을 고려해 가운데 630×630 안에 둔다.
 """
 import hashlib, json, os, re, sys
@@ -47,6 +48,21 @@ def main():
     keys = sorted(alias, key=len, reverse=True)
     pool = {k: [os.path.join(IMG, 'b', f'{p}.webp') for b in breeds['breeds'] if b['kind'] == k and 'special' not in (b['site'] or '') for p in b['photos']] for k in ('dog', 'cat')}
     store_rooms = [os.path.join(IMG, 'hero-dog.webp')]  # 대구점 매장 사진이 아직 없어 대표 사진
+    if os.environ.get('WEBBLOG'):   # 서브도메인 블로그(deploy_blog.sh): blog-home·blog(목록)·blog-<글 slug>
+        import glob
+        items = [('blog-home', '도로시펫 블로그', '대구·경북 강아지분양 · 고양이분양', os.path.join(IMG, 'hero-puppy.webp')),
+                 ('blog', '도로시펫 블로그 전체 글', '대구·경북 분양 상담', os.path.join(IMG, 'hero-cat.webp'))]
+        for f in glob.glob(os.path.join(ROOT, 'content', 'webblog', '[!_]*.md')):
+            raw = open(f, encoding='utf-8').read(); head = raw.split('---')[1]
+            meta = dict((l.split(':', 1)[0].strip(), l.split(':', 1)[1].strip().strip('"')) for l in head.strip().splitlines() if ':' in l)
+            kw = meta.get('keyword') or meta['title']
+            m = re.search(r'(?m)^!\[[^\]]*\]\((/images/[^)\s]+)\)', raw)
+            ph = os.path.join(ROOT, 'public', *m.group(1).split('/')) if m else None
+            if not ph or not os.path.exists(ph):
+                pl = pool['cat' if re.search('고양이|묘', kw) else 'dog']; ph = pl[int(hashlib.md5(meta['slug'].encode()).hexdigest(), 16) % len(pl)]
+            items.append((f"blog-{meta['slug']}", kw, '도로시펫 대구점 분양 상담', ph))
+        for slug, title, sub, ph in items: card(title, sub, ph, os.path.join(OUT, f'{slug}.jpg'))
+        print(f'og {len(items)}장 생성 (WEBBLOG)'); return
     pages = json.load(open(os.path.join(ROOT, 'data', 'pages.json'), encoding='utf-8'))
     items = [('home', '도로시펫 대구점', '강아지·고양이 분양 · 홈딜리버리', [os.path.join(IMG, 'hero-puppy.webp')]),
              ('area', '도로시펫 분양 안내', '견종별 · 대구 동네별', [os.path.join(IMG, 'hero-cat.webp')])]

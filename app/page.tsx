@@ -3,9 +3,54 @@ import { BREEDS, STORE_PAGES, Breed, storePath, storeEncPath } from '../lib/data
 import { BRAND, BUSINESS, CONTACT, STORE, FRANCHISE_SITE, ADOPT_STEPS, PROMISES, DELIVERY_STEPS } from '../lib/site';
 import { faqJsonLd, pageListJsonLd, ogMeta } from '../lib/jsonld';
 import { Actions, IconArrow, JsonLd, SectionHead } from '../components/Common';
+import { getPosts, postPath, postEncPath } from '../lib/blog';
+import { WB_HOME, WB_CSS } from '../lib/webblog';
 
 const base = ogMeta(`대구강아지분양 ${BRAND} 대구점 | 강아지·고양이 분양 상담`, `${BRAND} 대구점 강아지·고양이 분양. 방문 예약 1:1 상담, 동물병원 건강 확인, 계약서, 사후관리, 홈딜리버리. ${CONTACT.phone}.`, '/', 'home');
-export const metadata = { ...base, alternates: { ...base.alternates, types: { 'application/rss+xml': [{ url: '/rss.xml', title: `${BRAND} 분양 안내` }] } } };
+// WEBBLOG=1(blog.dorothypetdaegu.co.kr) 빌드: 메인 첫 화면 + 최신 블로그. og 는 make_og.py 의 blog-home.jpg
+const wb = ogMeta(WB_HOME[0], WB_HOME[1], '/', 'blog-home');
+export const metadata = process.env.WEBBLOG
+  ? { ...wb, alternates: { ...wb.alternates, types: { 'application/rss+xml': [{ url: '/rss.xml', title: `${BRAND} 블로그` }] } } }
+  : { ...base, alternates: { ...base.alternates, types: { 'application/rss+xml': [{ url: '/rss.xml', title: `${BRAND} 분양 안내` }] } } };
+
+function BlogHome() {
+  const posts = getPosts();
+  const og = (p: (typeof posts)[number]) => `/og/blog-${p.slug}.jpg`;
+  return (
+    <main data-webblog-home>
+      <style dangerouslySetInnerHTML={{ __html: WB_CSS }} />
+      <JsonLd data={pageListJsonLd(`${BRAND} 블로그`, posts.slice(0, 30).map((p) => ({ name: p.title, path: postEncPath(p), image: og(p) })))} />
+      <section className="hero hero-home">
+        <img className="hero-bg" src="/images/hero-puppy.webp" alt="대구 강아지분양·고양이분양 도로시펫 블로그 대표 사진" fetchPriority="high" />
+        <div className="wrap">
+          <div className="hero-copy">
+            <p className="hero-label">DOROTHY PET · DAEGU BLOG</p>
+            <h1 className="hero-title"><span>{BRAND} 블로그,</span><span>데려오기 전에 읽는 글</span></h1>
+            <p className="hero-lead">대구·경북에서 강아지·고양이 분양을 알아보는 분께, {BRAND} 대구점이 상담에서 자주 받는 질문에 답합니다.</p>
+            <Actions />
+          </div>
+        </div>
+      </section>
+      <div className="wrap content">
+        <section className="sec">
+          <SectionHead no="01" title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
+          <ul className="post-list wb">
+            {posts.slice(0, 20).map((p) => (
+              <li key={p.slug} data-reveal>
+                <Link href={postPath(p)}>
+                  <img src={og(p)} alt={p.keyword || p.title} width={1200} height={630} loading="lazy" />
+                  <span><small>{p.date.replace(/-/g, '.')}</small><b>{p.title}</b><em>{p.description}</em></span>
+                  <IconArrow />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="wb-home"><Link href="/blog/">전체 글 보기 <IconArrow /></Link></p>
+        </section>
+      </div>
+    </main>
+  );
+}
 
 const FAQ = [
   { q: '분양가는 얼마인가요?', a: '혈통·모색·성별·월령에 따라 달라 아이를 보고 상담으로 안내합니다.' },
@@ -36,6 +81,7 @@ function BreedRail({ items }: { items: Breed[] }) {
 }
 
 export default function Home() {
+  if (process.env.WEBBLOG) return <BlogHome />;
   const top = [...STORE_PAGES].sort((a, b) => b.impressions - a.impressions).slice(0, 30);
   return (
     <main>
