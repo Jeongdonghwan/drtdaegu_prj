@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Header, Footer, StickyBar, JsonLd } from '../components/Common';
 import Motion from '../components/Motion';
+import Inquiry from '../components/Inquiry';
 import { businessJsonLd } from '../lib/jsonld';
 import { SITE_URL, BRAND } from '../lib/site';
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   verification: { google: '3OWOiNVQufrJPU7Vko6EgfTlxLn-dv5oqSY8HKQvJLA', other: { 'naver-site-verification': 'b603a7bc7375ffdf894826a90be76a151cbe13a8' } },
 };
 
-export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' }; // 키보드가 올라오면 화면 높이를 줄여 문의창이 키보드 위에 맞게
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Footer />
         <StickyBar />
+        <Inquiry />
         <Motion />
       </body>
     </html>
