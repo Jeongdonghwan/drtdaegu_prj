@@ -56,10 +56,11 @@ export const Footer = () => (
         <p className="foot-links"><a href={LINKS.home} target="_blank" rel="noopener">dorothypet.co.kr</a><a href={LINKS.instagram} target="_blank" rel="noopener">인스타그램</a><a href={LINKS.youtube} target="_blank" rel="noopener">유튜브</a><a href={LINKS.blog} target="_blank" rel="noopener">블로그</a></p>
       </div>
       <ul className="foot-info">
-        <li><span>상호</span>{BUSINESS.name}</li>
-        {BUSINESS.owner && <li><span>대표</span>{BUSINESS.owner}</li>}
-        {BUSINESS.bizNumber && <li><span>사업자</span>{BUSINESS.bizNumber}</li>}
-        <li><span>주소</span>{BUSINESS.address}</li>
+        <li><span>상호</span>{BUSINESS.legalName}</li>
+        <li><span>대표</span>{BUSINESS.owner}</li>
+        <li><span>사업자</span>{BUSINESS.bizNumber}</li>
+        <li><span>동물판매업</span>{BUSINESS.license}</li>
+        <li><span>주소</span>{BUSINESS.legalAddress}</li>
         <li><span>대표전화</span>{CONTACT.phone}</li>
       </ul>
     </div>

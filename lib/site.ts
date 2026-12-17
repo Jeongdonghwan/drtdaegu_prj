@@ -18,12 +18,16 @@ export const LINKS = {
 export const CONTACT = { phone: '010-2178-2433' }; // 대구점 (공식 사이트 지점 안내)
 export const tel = `tel:${CONTACT.phone.replace(/[^0-9]/g, '')}`;
 
-// 매장(이 사이트의 기준 지점). owner·bizNumber 는 대구점 사업자 정보 확인 뒤 채운다 — 비어 있으면 하단에 표시하지 않음
+// 매장(이 사이트의 기준 지점). name·address 는 본문 문장에도 쓰여 그대로 두고, 하단(푸터)에는 사업자등록증·허가증 그대로의 값을 쓴다(2026-12-17).
+// 주민등록번호·생년월일·대표자 주소는 넣지 않는다.
 export const BUSINESS = {
   name: '도로시펫 대구점',
-  owner: '',
-  bizNumber: '',
+  owner: '양광신',
+  bizNumber: '809-13-02915',
   address: '대구광역시 남구 명덕로 100, 1층',
+  legalName: '대구강아지분양 도로시펫',
+  legalAddress: '대구광역시 남구 명덕로 100, 1층 동편상가호(대명동)',
+  license: '동물판매업(일반) 제3440000-045-2024-0001호 (대구 남구청)',
 };
 export const STORE = { short: '대구 남구 대명동', gu: '남구', city: '대구', far: /경북|구미|경산|영천|포항|경주|김천|하양/ };
 
