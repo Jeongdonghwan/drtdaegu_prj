@@ -5,6 +5,7 @@ import { faqJsonLd, pageListJsonLd, ogMeta } from '../lib/jsonld';
 import { Actions, IconArrow, JsonLd, SectionHead } from '../components/Common';
 import { getPosts, postPath, postEncPath } from '../lib/blog';
 import { WB_HOME, WB_CSS } from '../lib/webblog';
+import HomeMoreLinks from '../components/HomeMoreLinks';
 
 const base = ogMeta(`대구강아지분양 ${BRAND} 대구점 | 강아지·고양이 분양 상담`, `${BRAND} 대구점 강아지·고양이 분양. 방문 예약 1:1 상담, 동물병원 건강 확인, 계약서, 사후관리, 홈딜리버리. ${CONTACT.phone}.`, '/', 'home');
 // WEBBLOG=1(blog.dorothypetdaegu.co.kr) 빌드: 메인 첫 화면 + 최신 블로그. og 는 make_og.py 의 blog-home.jpg
@@ -149,6 +150,8 @@ export default function Home() {
           <div><h3>더 보기</h3><ul><li><Link href="/area/">전체 분양 안내 {STORE_PAGES.length}개<IconArrow /></Link></li><li><a href={FRANCHISE_SITE} target="_blank" rel="noopener">가맹 창업 사이트<IconArrow /></a></li></ul></div>
         </section>
       </div>
+
+      <HomeMoreLinks />
 
       <section className="closing">
         <div className="wrap" data-reveal>
